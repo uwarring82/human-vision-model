@@ -44,6 +44,15 @@ The example is a check against [Watson & Yellott (2012), Figure 17](https://esch
 
 These are proposed applications. No application imports this prototype yet. The next experiment is to compare measured responses to two light histories with the same final field. There is no fitted temporal response, visor model or threshold of visibility in this version.
 
+## Related
+
+- [Moon Twin](https://github.com/uwarring82/moon-twin): a proposed user of this model, for the question of what a visitor can see at the edge of Eagle's shadow ([issue #54](https://github.com/uwarring82/moon-twin/issues/54)).
+- [Earth Phases](https://github.com/uwarring82/earth-phases): its Earth views raise the question of what further observations a visibility prediction would need ([issue #17](https://github.com/uwarring82/earth-phases/issues/17)).
+- [Camera Archive](https://github.com/uwarring82/historical-camera-simulator): a proposed application, for studying what a photographer sees on a focusing screen ([issue #6](https://github.com/uwarring82/historical-camera-simulator/issues/6)).
+- OneSky (not public): a possible later user, for comparing one star field after bright and dim viewing.
+
+None of these applications imports the model yet.
+
 ## Reuse
 
 No licence has been selected for the original code or documentation. Public access alone does not grant a general redistribution licence. References retain their own terms. No publication to a package registry is configured.
