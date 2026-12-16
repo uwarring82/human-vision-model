@@ -1,0 +1,24 @@
+name: Observer checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the numerical model and relative-field examples
+        run: |
+          node --version
+          node --test
+          node examples/run.mjs
+      - name: Build and verify the standalone demonstration
+        run: |
+          node tools/standalone.mjs > "$RUNNER_TEMP/pupil.html"
+          grep -q 'function steadyPupil' "$RUNNER_TEMP/pupil.html"
+          grep -q 'id="reference"' "$RUNNER_TEMP/pupil.html"
+          ! grep -q "from '../src/observer.mjs'" "$RUNNER_TEMP/pupil.html"
