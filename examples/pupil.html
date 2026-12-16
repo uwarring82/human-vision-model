@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light-adapted pupil · Human Vision Model</title>
+<style>
+  :root { color-scheme: dark; --ink:#f3f5ef; --muted:#a9bcbe; --line:#30434a; --mint:#7ae7cd; --gold:#ffd08c }
+  * { box-sizing:border-box }
+  body { margin:0; background:#0b141a; color:var(--ink); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+  main { width:min(94%,1060px); margin:auto; padding:clamp(18px,4vw,48px) 8px }
+  header, .row, .scale, label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+  header { gap:10px; justify-content:flex-start; color:var(--mint); font:600 .77rem ui-monospace,monospace; letter-spacing:.14em }
+  header::before { content:""; width:12px; height:12px; border:4px double currentColor; border-radius:50% }
+  h1 { font-size:clamp(2rem,4vw,3rem); letter-spacing:-.04em; line-height:1.13; margin:18px 0 8px }
+  p { color:var(--muted); margin:0 }
+  .instrument { background:#111f27; margin:24px 0 18px; border:1px solid var(--line); border-radius:16px }
+  .view { display:grid; grid-template-columns:37% 1fr; align-items:center; text-align:center; padding:24px 3% }
+  .aperture { width:min(65%,225px); display:block; margin:0 auto 6px }
+  .reading { color:var(--mint); font-size:2.1rem; line-height:1.1; font-weight:550; letter-spacing:-.04em; margin-bottom:5px }
+  .caption, figcaption, footer, .scale, #warnings { font-size:.88rem; color:var(--muted) }
+  figure { margin:0; min-width:0 }
+  #plot { display:block; width:100%; overflow:visible; font:14px system-ui,sans-serif; fill:var(--muted) }
+  figcaption { margin-top:4px }
+  form { border-top:1px solid var(--line); padding:22px 4% }
+  h2 { font-size:1.05rem; font-weight:550; margin:0 }
+  button, select { font:inherit; font-size:.9rem; color:var(--ink); padding:8px 14px; background:#192c36; border-radius:7px; border:1px solid #536972; min-height:42px; cursor:pointer }
+  button:hover, select:hover { border-color:var(--mint) }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px }
+  fieldset { display:grid; grid-template-columns:1fr 1fr; gap:22px 7%; margin:18px 0 0; padding:0; border:0; min-width:0 }
+  label { font-size:.95rem; flex-wrap:wrap }
+  output, a { color:var(--mint) }
+  input { display:block; width:100%; accent-color:var(--mint); height:34px; margin:2px 0; cursor:pointer }
+  select { width:100%; margin-top:8px }
+  #warnings { color:var(--gold); margin-top:16px }
+  #warnings:empty { display:none }
+  footer p + p { margin-top:6px }
+  @media(max-width:720px) {
+    .view, fieldset { grid-template-columns:1fr; gap:20px }
+    .aperture { width:140px; margin:0 }
+    .result { display:flex; align-items:center; justify-content:center; gap:12px }
+    .view { padding:16px 3% }
+    .reading { font-size:1.65rem }
+    #plot { font-size:18px }
+    .instrument { margin-top:16px }
+  }
+  @media(max-width:380px) { .aperture { width:36% } .reading { font-size:1.4rem } }
+</style>
+<main>
+  <header>HUMAN VISION MODEL</header>
+  <h1>Light-adapted pupil</h1>
+  <p>Explore the steady-state response to a synthetic, uniformly lit circular field.</p>
+  <div class="instrument">
+    <div class="view">
+      <div class="result">
+        <svg class="aperture" viewBox="-120 -120 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="iris">
+              <stop stop-color="#122831"/><stop offset=".46" stop-color="#4f918d"/>
+              <stop offset=".82" stop-color="#66b9a8"/><stop offset="1" stop-color="#163b43"/>
+            </radialGradient>
+          </defs>
+          <circle r="114" fill="none" stroke="#799998" stroke-dasharray="1 5"/>
+          <circle r="105" fill="url(#iris)" stroke="#56998e"/>
+          <path id="fibres" stroke="#0c333a" stroke-opacity=".48" fill="none"/>
+          <circle id="pupil" r="0" fill="#03080b" stroke="#0f353d" stroke-width="3"/>
+          <path id="measure" fill="none" stroke="#ffd08c" stroke-width="1.5"/>
+        </svg>
+        <div aria-live="polite" aria-atomic="true">
+          <span class="caption">Pupil diameter</span>
+          <div class="reading" id="diameter">—</div>
+          <p class="caption" id="area"></p>
+        </div>
+      </div>
+      <figure>
+        <div class="caption">Pupil diameter (mm)</div>
+        <svg id="plot" viewBox="0 0 490 230" role="img" aria-label="Model diameter decreases as field luminance rises. The gold marker gives the selected condition.">
+          <g id="axes"></g>
+          <path id="curve" stroke="#7ae7cd" stroke-width="3" fill="none"/>
+          <path id="guides" stroke="#ffd08c" stroke-dasharray="4 4" fill="none"/>
+          <circle id="point" r="6" fill="#ffd08c" stroke="#111f27" stroke-width="2"/>
+        </svg>
+        <figcaption>Luminance at the eye (cd/m², log scale)</figcaption>
+      </figure>
+    </div>
+    <form>
+      <div class="row"><h2>Field &amp; observer</h2><div><button type="button" id="reference">Figure 17</button> <button type="reset">Reset</button></div></div>
+      <fieldset disabled aria-label="Synthetic stimulus and observer">
+        <div>
+          <label for="light">Luminance <output id="lv" for="light"></output></label>
+          <input type="range" id="light" min="-2" max="4" step=".01" value="2">
+          <div class="scale"><span>0.01</span><span>Log scale</span><span>10,000</span></div>
+        </div>
+        <div>
+          <label for="field">Field diameter <output id="fv" for="field"></output></label>
+          <input type="range" id="field" min="0.4" max="60" step=".2" value="10">
+          <div class="scale"><span>0.4°</span><span>60°</span></div>
+        </div>
+        <div>
+          <label for="age">Observer age <output id="av" for="age"></output></label>
+          <input type="range" id="age" min="20" max="83" value="30">
+          <div class="scale"><span>20 years</span><span>83 years</span></div>
+        </div>
+        <div>
+          <label for="eyes">Eyes adapted</label>
+          <select id="eyes"><option value="2">Both eyes</option><option value="1">One eye</option></select>
+        </div>
+      </fieldset>
+      <p id="warnings" role="status">Serve the repository over local HTTP to load the model.</p>
+    </form>
+  </div>
+  <footer>
+    <p>Figure 17 loads the published example (4.839 mm). Each setting represents a separate equilibrium. The drawing is schematic. Screen brightness and elapsed time have no effect on the estimate.</p>
+    <p>Population model for demonstration only. No individual measurement or clinical assessment. <a href="https://doi.org/10.1167/12.10.12">Watson &amp; Yellott (2012), Eq. 21</a></p>
+  </footer>
+</main>
+<script type="module">
+  import { steadyPupil } from '../src/observer.mjs';
+  const byId = id => document.getElementById(id);
+  const form = document.querySelector('form');
+  const x = logL => 35 + (logL + 2) * 70;
+  const y = mm => 195 - 20 * mm;
+  const ticks = ['0.01','0.1','1','10','100','1k','10k'];
+  byId('axes').innerHTML = ticks.map((label,i) =>
+    `<path d="M${x(i-2)} 15V195" stroke="#30434a"/><text x="${x(i-2)}" y="218" text-anchor="middle">${label}</text>`).join('') +
+    [0,2,4,6,8].map(mm =>
+    `<path d="M35 ${y(mm)}H455" stroke="#30434a"/><text x="21" y="${y(mm)+5}" text-anchor="end">${mm}</text>`).join('');
+  byId('fibres').setAttribute('d', Array.from({length:220}, (_,i) => {
+    const t = i * Math.PI / 110, r = 83 + 20 * Math.cos(7 * i);
+    return `M0 0L${r*Math.sin(t)} ${r*Math.cos(t)}`;
+  }).join(''));
+  function update() {
+    const logL = +byId('light').value, luminanceCdM2 = 10 ** logL;
+    const input = {kind:'synthetic', luminanceCdM2, diameterDeg:+byId('field').value,
+                   ageYears:+byId('age').value, eyes:+byId('eyes').value};
+    const {diameterMm, areaMm2, warnings} = steadyPupil(input);
+    const values = [Number(luminanceCdM2.toPrecision(3))+' cd/m²', input.diameterDeg+'°', input.ageYears+' years'];
+    ['light','field','age'].forEach((id,i) => {
+      byId(id).setAttribute('aria-valuetext',values[i]);
+      byId(id[0]+'v').textContent = values[i];
+    });
+    const isReference = logL === 0 && input.diameterDeg === 60 && input.ageYears === 40 && input.eyes === 2;
+    byId('diameter').textContent = diameterMm.toFixed(isReference ? 3 : 2)+' mm';
+    byId('area').textContent = 'Area '+areaMm2.toFixed(1)+' mm²';
+    byId('warnings').textContent = warnings.join(' ');
+    const radius = 9 * diameterMm;
+    byId('pupil').setAttribute('r',radius);
+    byId('measure').setAttribute('d',`M${-radius} -5v10m0 -5H${radius}m0 -5v10`);
+    byId('curve').setAttribute('d',Array.from({length:241}, (_,i) => {
+      const t = i / 40 - 2, sample = steadyPupil({...input, luminanceCdM2:10 ** t});
+      return `${i?'L':'M'}${x(t)} ${y(sample.diameterMm)}`;
+    }).join(''));
+    byId('guides').setAttribute('d',`M35 ${y(diameterMm)}H${x(logL)}V195`);
+    byId('point').setAttribute('cx',x(logL));
+    byId('point').setAttribute('cy',y(diameterMm));
+  }
+  byId('reference').addEventListener('click',() => {
+    byId('light').value = 0;
+    byId('field').value = 60;
+    byId('age').value = 40;
+    byId('eyes').value = 2;
+    update();
+  });
+  form.addEventListener('input',update);
+  form.addEventListener('reset',() => requestAnimationFrame(update));
+  update();
+  form.querySelector('fieldset').disabled = false;
+</script>
+</html>

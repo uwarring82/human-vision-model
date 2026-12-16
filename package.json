@@ -1,0 +1,13 @@
+{
+  "name": "human-vision-model",
+  "version": "0.1.0-dev.0",
+  "description": "Steady-state pupil estimates for uniform fields and relative light summaries for scene adapters",
+  "private": true,
+  "type": "module",
+  "exports": "./src/observer.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/run.mjs"
+  }
+}
