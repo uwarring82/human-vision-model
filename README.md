@@ -4,7 +4,7 @@ How much does a pupil change when the same observer looks at a larger patch of l
 
 This small, dependency-free JavaScript model estimates the **steady-state pupil diameter** of an adult population for a centred, uniform, circular field. A separate function summarises relative light in a scene. It makes no pupil prediction. Both functions work in a browser and in Node.js.
 
-**Research prototype · 0.1.0-dev.0** · [Scientific basis and limits](docs/model.md) · [Integration plan](docs/applications.md) · [Tests](test/observer.test.mjs)
+**Research prototype · 0.1.0-dev.0** · [Scientific basis and limits](docs/model.md) · [Integration plan](docs/applications.md) · [Tests](test/observer.test.mjs) · [Next session](HANDOFF.md)
 
 ## Try it
 
